@@ -186,3 +186,6 @@ cookies.pkl
 data/
 logs/
 *.pkl
+
+# Editor/IDE specific
+.claude/
