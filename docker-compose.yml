@@ -1,0 +1,49 @@
+services:
+  skool-scraper:
+    build: .
+    container_name: skool-scraper
+    environment:
+      - DB_HOST=${DB_HOST}
+      - DB_PORT=${DB_PORT}
+      - DB_NAME=${DB_NAME}
+      - DB_USER=${DB_USER}
+      - DB_PASSWORD=${DB_PASSWORD}
+      - SKOOL_EMAIL=${SKOOL_EMAIL}
+      - SKOOL_PASSWORD=${SKOOL_PASSWORD}
+      - TZ=UTC
+      - USE_SELENIUM_GRID=true
+      - SELENIUM_HUB_URL=http://selenium:4444/wd/hub
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    depends_on:
+      selenium:
+        condition: service_healthy
+    networks:
+      - scraper-network
+
+  selenium:
+    image: selenium/standalone-chrome:4.25.0
+    container_name: selenium-chrome
+    restart: unless-stopped
+    ports:
+      - "4444:4444"
+      - "7900:7900"
+    environment:
+      - SE_NODE_MAX_SESSIONS=2
+      - SE_NODE_SESSION_TIMEOUT=300
+    volumes:
+      - /dev/shm:/dev/shm
+    networks:
+      - scraper-network
+    shm_size: 2gb
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4444/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+networks:
+  scraper-network:
+    driver: bridge
